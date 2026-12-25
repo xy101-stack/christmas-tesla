@@ -26,7 +26,15 @@ svg{height:1.45em;width:1.45em;stroke:currentColor;stroke-width:1.65;stroke-line
 #full:hover{background:#213954a0}
 #full[hidden],.hide #ui{opacity:0;visibility:hidden}
 .hide #ui{transition:opacity .45s,visibility 0s .45s}
-.hide button{pointer-events:none}
+.hide #ui,.hide #ui *{pointer-events:none}
+#reveal{display:none;position:absolute;right:max(1.7vw,env(safe-area-inset-right));bottom:max(1.6vh,env(safe-area-inset-bottom));width:clamp(64px,8vh,88px);height:64px;color:#fff5dd}
+.hide #reveal{display:flex}
+#reveal svg{width:42px;height:26px;opacity:.62;filter:drop-shadow(0 1px 3px #000)}
+#reveal:active svg,#reveal:focus-visible svg{opacity:1}
+#song small{display:flex;align-items:center;gap:.42em;white-space:nowrap}
+#song small svg{height:1.03em;width:1.03em;stroke-width:2.6}
+#song[aria-expanded=true] small svg{transform:rotate(180deg)}
+#tip{max-width:calc(100vw - 96px);text-align:center;white-space:normal;line-height:1.5}
 .hide{cursor:none}
 nav{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:max(2.8vh,env(safe-area-inset-bottom));display:flex;align-items:center;border-radius:60px;padding:6px;white-space:nowrap}
 nav button{padding:0 1.42em;min-height:max(54px,3.05em);font-weight:500}
@@ -35,7 +43,7 @@ nav i{height:1.25em;width:1px;background:#d6e8ff40}
 #level b{background:#ffdc8a;width:3px;border-radius:3px;height:6px}
 #level b:nth-child(2){height:10px}#level b:last-child{height:14px}
 #level b.off{background:#9dadbd5c}
-#tip{position:absolute;bottom:16vh;left:50%;transform:translateX(-50%);background:#051b37dd;border-radius:30px;white-space:nowrap;padding:12px 22px;opacity:0;transition:opacity .24s;pointer-events:none;font-size:16px}
+#tip{position:absolute;bottom:16vh;left:50%;transform:translateX(-50%);background:#051b37dd;border-radius:30px;white-space:normal;padding:12px 22px;opacity:0;transition:opacity .24s;pointer-events:none;font-size:16px}
 .hide #tip{bottom:6vh}
 @media(max-width:1399px),(max-height:675px){header{height:auto;flex-direction:column;align-items:flex-start;gap:5px}#date{border:0;padding:0;font-size:14px;letter-spacing:.5px}}
 @media(max-width:850px){#date{display:none}nav button{padding:0 .82em}}
@@ -101,7 +109,7 @@ nav button{padding:0 1.1em;min-height:max(52px,3em)}
 <button hidden id="hint"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg>轻触开启音乐</button>
 <section id="player" aria-label="音乐控制">
 <button id="music" aria-label="播放音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="play" d="M7 4l13 8-13 8z"/><path class="pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
-<button id="song" aria-label="选择乐曲" aria-expanded="false"><span id="songTitle">铃儿响叮当</span><small id="status">准备播放</small></button>
+<button id="song" aria-label="选择乐曲" aria-expanded="false"><span id="songTitle">铃儿响叮当</span><small><span id="status">准备播放</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-6 6 6"/></svg></small></button>
 <button id="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5v14L7 12z"/></svg></button>
 <button id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5v14l12-7z"/></svg></button>
 </section>
@@ -118,6 +126,7 @@ nav button{padding:0 1.1em;min-height:max(52px,3em)}
 <i></i><button id="aurora" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 17c5-7 8 0 13-7s6-5 7-5M2 12c4-4 7 0 10-4M7 20c5-3 9 2 15-10M6 3v4M4 5h4"/></svg>极光</button>
 <i></i><button id="hide"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.4"/></svg>沉浸</button>
 </nav></div>
+<button id="reveal" title="显示控制栏" aria-label="显示控制栏" aria-controls="ui"><svg viewBox="0 0 42 26" aria-hidden="true" style="stroke:none"><rect x="1" y="1" width="40" height="24" rx="12" fill="#100e14" fill-opacity=".68" stroke="currentColor" stroke-opacity=".28" stroke-width="1"/><g fill="currentColor"><circle cx="13" cy="13" r="1.9"/><circle cx="21" cy="13" r="1.9"/><circle cx="29" cy="13" r="1.9"/></g></svg></button>
 <div id="tip" role="status"></div>
 <script>
 'use strict';
@@ -517,11 +526,11 @@ function indicate(state){
  $('hint').hidden=!blocked;
  $('songTitle').textContent=playlist[song];
  if(playing)progress();
- else statusLine.textContent=blocked?'轻触播放　⌃':busy?'正在载入…':state==='error'?'点按重试　⌃':'已暂停　⌃'
+ else statusLine.textContent=blocked?'轻触播放':busy?'正在载入…':state==='error'?'点按重试':'已暂停'
 }
 function progress(){
  if(media.paused||!Number.isFinite(media.duration))return;
- statusLine.textContent=stamp(media.currentTime)+' / '+stamp(Math.round(media.duration))+'  ⌃'
+ statusLine.textContent=stamp(media.currentTime)+' / '+stamp(Math.round(media.duration))+''
 }
 function pauseMusic(){
  clearTimeout(delayID);readyToStart=false;want=false;requestID++;media.pause();indicate('off')
@@ -593,27 +602,9 @@ if(navigator.mediaSession){
   try{navigator.mediaSession.setActionHandler(action,fn)}catch(e){}
  }
 }
-let heartAt=null;
 function littleHeart(x,y,size,color){
  c.save();c.translate(x,y);c.scale(size/15,size/15);
  path('M0 13C-30 -6 -10 -21 0 -10C11 -21 29 -6 0 13Z',color);c.restore()
-}
-function loveBurst(t){
- if(!heartAt)return;
- let dt=t-heartAt.t;if(dt>2.8){heartAt=null;return}
- let rise=min(1,dt*2.1),ease=1-(1-rise)**3;
- let x=max(115,min(W-115,heartAt.x)),y=max(150,min(715,heartAt.y))-dt*19;
- let size=(.3+.7*ease)*(1+.045*sin(dt*6));
- c.save();c.translate(x,y);c.globalAlpha=min(1,dt*9,(2.8-dt)*1.3);
- haze(0,0,146,120,'#381323bb');
- c.fillStyle='#fff8db';c.shadowColor='#ad4815';c.shadowBlur=10*S;c.textAlign='center';c.font='600 34px "Songti SC","STSong",serif';
- c.fillText('六一',0,9);c.shadowBlur=0;
- for(let i=0;i<61;i++){
-  let a=i*T/61,r=size*(6+.14*sin(2*t+i)+max(0,dt-2)**2*2);
-  let u=16*sin(a)**3*r,v=-(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))*r;
-  glint(u,v,16);star(u,v,3.9+2*sin(i+6*t),'#fff2bb')
- }
- c.restore()
 }
 function medallion(x,y){
  c.save();c.translate(x,y);
@@ -961,7 +952,7 @@ function paint(t){
  }
  for(let i=sparks.length-1;i>=0;i--){let b=sparks[i],u=(t-b.t)/1.32;if(u>1){sparks.splice(i,1);continue}
  c.globalAlpha=(1-u);star(b.x+b.vx*u,b.y+b.vy*u+98*u*u,b.r*(1-u),b.col,4,u*2)}
- c.globalAlpha=1;loveBurst(t)
+ c.globalAlpha=1
 }
 let t=0,prev=0,raf=0;
 function loop(now){
@@ -971,8 +962,14 @@ function loop(now){
  if(!reduce)raf=requestAnimationFrame(loop)
 }
 function start(){cancelAnimationFrame(raf);prev=performance.now();if(!document.hidden)raf=requestAnimationFrame(loop)}
-function tell(msg){clearTimeout(tipTimer);$('tip').textContent=msg;$('tip').style.opacity=1;tipTimer=setTimeout(()=>$('tip').style.opacity=0,1700)}
-function immerse(on){menu(false);hidden=on;document.body.classList.toggle('hide',on);$('ui').setAttribute('aria-hidden',String(on));if(on)tell('轻触画面，显示控制栏');else $('tip').style.opacity=0}
+function tell(msg){clearTimeout(tipTimer);$('tip').textContent=msg;$('tip').style.opacity=1;tipTimer=setTimeout(()=>$('tip').style.opacity=0,msg.length>20?3200:1700)}
+function immerse(on,message){
+ menu(false);hidden=on;document.body.classList.toggle('hide',on);
+ $('ui').inert=on;$('ui').setAttribute('aria-hidden',String(on));
+ if(on)tell(message||'轻触右下角三点，显示控制栏');
+ else $('tip').style.opacity=0
+}
+$('reveal').onclick=()=>immerse(false);
 $('hide').onclick=()=>immerse(true);
 $('snow').onclick=()=>{snow=(snow+1)%4;[...$('level').children].forEach((b,i)=>b.classList.toggle('off',i>=snow));let status=updateSnow();$('snow').setAttribute('aria-label',status+'，点按切换雪量');tell(status);paint(reduce?0:t)};
 for(let key of ['aurora','lights'])$(key).onclick=()=>{let a=key==='aurora'?(aurora=!aurora):(lights=!lights);$(key).setAttribute('aria-pressed',a);paint(reduce?0:t)};
@@ -980,19 +977,19 @@ function updateSnow(){
  let status=(scene===0?['星尘已关','少量星尘','中量星尘','浓密星尘']:['停雪','小雪','中雪','大雪'])[snow];
  $('snow').setAttribute('aria-label',status+'，点按切换');return status
 }
-function chooseScene(i){heartAt=null;
+function chooseScene(i){
  scene=i;menu(false);drag=null;spin=0;
  document.body.classList.toggle('town',i===1);document.body.classList.toggle('hearth',i===2);
  [...$('scenes').children].forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
  $('snow').childNodes[1].textContent=i?'雪量':'星尘';
  $('aurora').lastChild.textContent=['光带','极光','旺火'][i];
- updateSnow();canvas.setAttribute('aria-label','六一，圣诞快乐。'+names[i]+'，轻触点亮爱心'+(i?'':'，左右拖动旋转圣诞树'));
+ updateSnow();canvas.setAttribute('aria-label','六一，圣诞快乐。'+names[i]+'，轻触点亮星光'+(i?'':'，左右拖动旋转圣诞树'));
  build()
 }
 [...$('scenes').children].forEach((b,i)=>b.onclick=()=>chooseScene(i));
 let moved=false;
 canvas.onpointerdown=e=>{
- moved=false;if(scene!==0||hidden)return;
+ moved=false;if(scene!==0)return;
  drag={x:e.clientX,start:e.clientX};spin=0;
  canvas.setPointerCapture(e.pointerId)
 };
@@ -1005,15 +1002,46 @@ canvas.onpointermove=e=>{
 canvas.onpointercancel=canvas.onpointerup=()=>{drag=null};
 
 canvas.onclick=e=>{if(moved)return;if(scene===0)sweep=t;
- if(hidden){immerse(false);return}if(reduce)return;
+ if(reduce)return;
  let x=e.clientX/innerWidth*W,y=e.clientY/innerHeight*H;
- heartAt={x,y,t};for(let i=0;i<14;i++){let a=rnd(0,T),v=rnd(33,134);sparks.push({x,y,vx:cos(a)*v,vy:sin(a)*v-63,r:rnd(4,12),t,col:i%3?'#ffe490':'#ffffff'})}
+ for(let i=0;i<26;i++){let a=rnd(0,T),v=rnd(33,134);sparks.push({x,y,vx:cos(a)*v,vy:sin(a)*v-63,r:rnd(4,12),t,col:i%3?'#ffe490':'#ffffff'})}
  if(sparks.length>104)sparks.splice(0,sparks.length-104)
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape')immerse(false)});
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){tell('浏览器未允许全屏，可使用沉浸模式')}};
-if(!document.fullscreenEnabled||!document.documentElement.requestFullscreen)$('full').hidden=true;
-document.addEventListener('fullscreenchange',()=>{let f=!!document.fullscreenElement;$('full').firstElementChild.firstElementChild.setAttribute('d',f?'M4 9H9V4 M15 4V9H20 M20 15H15V20 M9 20V15H4':'M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15');$('full').setAttribute('aria-label',$('full').title=f?'退出全屏':'全屏')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hidden)immerse(false)});
+const page=document.documentElement,fullButton=$('full');
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+let pendingFull=false,fullTimer,wasFull=false;
+function fallbackFull(){
+ if(!pendingFull)return;
+ pendingFull=false;clearTimeout(fullTimer);
+ immerse(true,'浏览器未开放全屏，已进入沉浸模式。点右下角三点恢复')
+}
+function syncFull(){
+ let active=isFull();
+ if(active&&pendingFull){pendingFull=false;clearTimeout(fullTimer);immerse(true)}
+ if(!active&&wasFull&&hidden)immerse(false);
+ wasFull=active;
+ fullButton.querySelector('path').setAttribute('d',active?'M4 9H9V4 M15 4V9H20 M20 15H15V20 M9 20V15H4':'M4 9V4H9 M15 4H20V9 M20 15V20H15 M9 20H4V15');
+ fullButton.setAttribute('aria-label',fullButton.title=active?'退出全屏':'全屏')
+}
+fullButton.onclick=async()=>{
+ if(pendingFull)return;
+ if(isFull()){
+  try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document);syncFull()}
+  catch(e){tell('请使用浏览器的退出全屏按钮')}
+  return
+ }
+ pendingFull=true;
+ fullTimer=setTimeout(()=>isFull()?syncFull():fallbackFull(),1800);
+ try{
+  if(page.requestFullscreen)await page.requestFullscreen({navigationUI:'hide'});
+  else if(page.webkitRequestFullscreen)await page.webkitRequestFullscreen();
+  else return fallbackFull();
+  if(isFull())syncFull()
+ }catch(e){fallbackFull()}
+};
+for(let name of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(name,syncFull);
+for(let name of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(name,fallbackFull);
 function clock(){let d=new Date();$('clock').textContent=[d.getHours(),d.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');$('date').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日　周'+'日一二三四五六'[d.getDay()]}
 clock();setInterval(clock,10000);
 addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(build,140)});
